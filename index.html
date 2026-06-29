@@ -375,7 +375,7 @@ function load(){try{return JSON.parse(localStorage.getItem(STORE_KEY))||{};}catc
 function save(){localStorage.setItem(STORE_KEY, JSON.stringify(DB));}
 
 function blankMonth(){
-  return { days:{}, inc2:[], exp1:[], exp2:[], adjust:0, adjustMemo:"" };
+  return { days:{}, inc2:[], exp1:[], exp2:[], adjust:0, adjustNeg:false, adjustMemo:"" };
 }
 function monthData(key){
   if(!DB[key]) DB[key]=blankMonth();
@@ -383,6 +383,7 @@ function monthData(key){
   const d=DB[key];
   if(!d.days)d.days={}; if(!d.inc2)d.inc2=[]; if(!d.exp1)d.exp1=[]; if(!d.exp2)d.exp2=[];
   if(d.adjust==null)d.adjust=0; if(d.adjustMemo==null)d.adjustMemo="";
+  if(d.adjustNeg==null)d.adjustNeg=(Number(d.adjust)||0)<0;
   return d;
 }
 function prevKey(o){let y=o.y,m=o.m-1; if(m<1){m=12;y--;} return ymKey({y,m});}
@@ -566,7 +567,7 @@ function renderSummary(key){
     adjInput.value = adjust===0 ? "" : String(Math.abs(adjust));
   }
   if(document.activeElement!==adjMemo){ adjMemo.value = d.adjustMemo||""; }
-  const neg = adjust<0;
+  const neg = !!d.adjustNeg;
   adjSign.dataset.neg = neg?"1":"0";
   adjSign.textContent = neg?"−":"＋";
   adjSign.classList.toggle("neg", neg);
@@ -575,6 +576,7 @@ function commitAdjust(){
   const key=ymKey(cur); const d=monthData(key);
   const neg = document.getElementById("adjSign").dataset.neg==="1";
   const raw = Math.abs(parseInt(document.getElementById("adjInput").value||"0",10)||0);
+  d.adjustNeg = neg;
   d.adjust = neg ? -raw : raw;
   d.adjustMemo = document.getElementById("adjMemo").value;
   save(); renderSummary(key);
